@@ -21,7 +21,8 @@
 
 ## 部署步骤
 ```
-1、本项目由使用yarn包管理器，git clone到本地后 执行 yarn install 安装依赖 
+0、版本：hardhat2.26.3 + TS类型项目
+1、本项目使用yarn包管理器，git clone到本地后 执行 yarn install 安装依赖 
 2、执行 yarn hardhat node 启动本地测试环境
 3、执行 yarn hardhat test --network localhost 测试合约
 4、执行 yarn hardhat run scripts/010_deploy.ts --network localhost 部署合约
