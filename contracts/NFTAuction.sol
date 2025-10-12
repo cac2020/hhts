@@ -8,6 +8,8 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PriceFeed} from "./PriceFeed.sol";
 import {FeeManager} from "./FeeManager.sol";
 
+import "hardhat/console.sol";
+
 contract NFTAuction is Initializable, ReentrancyGuard {
     // 记录用户出价，包含出价者地址、金额和美元价值
     event BidPlaced(address indexed bidder, uint256 amount, uint256 usdValue);
@@ -57,11 +59,11 @@ contract NFTAuction is Initializable, ReentrancyGuard {
         address _priceFeed,
         address _feeManager
     ) public initializer {
-        require(_auctionId > 0, "Invalid auctionId");
         require(_seller != address(0), "Invalid seller");
+        require(_auctionId > 0, "Invalid auctionId");
         require(_nftContract != address(0), "Invalid NFT contract");
         require(_startPrice > 0, "Invalid start price");
-        require(_duration > 3600, "Invalid duration"); //至少1小时
+        require(_duration >= 3600, "Invalid duration"); //至少1小时
         require(_priceFeed != address(0), "Invalid priceFeed");
         require(_feeManager != address(0), "Invalid feeManager");
 
@@ -82,12 +84,18 @@ contract NFTAuction is Initializable, ReentrancyGuard {
      * @param _amount 竞拍金额
      * @param _bidToken 竞拍资产类型 0x 地址表示eth，其他地址表示erc20
      */
-    function bid(uint256 _amount, address _bidToken) external payable nonReentrant{
+    function bid(
+        uint256 _amount,
+        address _bidToken
+    ) external payable nonReentrant {
         require(!ended, "Auction is already ended");
-        require(startTime + duration > block.timestamp, "Auction out of time");
+        require(
+            startTime + duration > block.timestamp,
+            "Auction is out of time"
+        );
         if (_bidToken != address(0)) {
             //ERC20
-            require(_amount > 0, "Amount must be positive");
+            require(_amount > 0, "Amount must be greater than 0");
         }
 
         //统一转换为USD计价
@@ -95,24 +103,29 @@ contract NFTAuction is Initializable, ReentrancyGuard {
             _amount = msg.value;
         }
         uint256 payValue = PriceFeed(priceFeed).getUsdValue(_amount, _bidToken);
+        //起始价格换算为美元计价
         uint256 startUSDPrice = PriceFeed(priceFeed).getUsdValue(
             startPrice,
             address(0)
         );
-        uint256 highestUSDBid = PriceFeed(priceFeed).getUsdValue(
-            highestBid,
-            tokenAddress
-        );
+        //之前的最高价换算为美元计价
+        uint256 highestUSDBid = highestBid > 0
+            ? PriceFeed(priceFeed).getUsdValue(highestBid, tokenAddress)
+            : 0;
 
         //校验竞价大小:大于起拍价 && 大于当前最高价
+        uint256 minRequiredBid = startUSDPrice > highestUSDBid
+            ? startUSDPrice
+            : highestUSDBid;
         require(
-            payValue > startUSDPrice && payValue > highestUSDBid,
-            "Bid must be higher than the current highest bid"
+            payValue > minRequiredBid,
+            "Bid must be higher than highest bid and start price"
         );
 
         //当前合约（拍卖市场）接收竞价 （注意不是卖家接收竞价，转来转去 会消耗ETH 暂时由合约代为保管 最后拍卖结束时再转给卖家）
         //ETH转账会自动接收 不需要处理；erc20转账 使用transferFrom函数
-        if (tokenAddress != address(0)) {
+        if (_bidToken != address(0)) {
+            //注意：使用ERC20代币进行竞价前 需要提前授权拍卖合约可以转移bidder2的ERC20代币
             IERC20(_bidToken).transferFrom(msg.sender, address(this), _amount);
         }
 
@@ -137,26 +150,40 @@ contract NFTAuction is Initializable, ReentrancyGuard {
     }
 
     /**
-     * 结束拍卖
+     * 卖家结束拍卖
      */
-    function endAuction() external nonReentrant{
-        require(ended, "Auction is ended");
-        require( block.timestamp > startTime + duration, "Auction has comes to endtime");
-        
+    function endAuction() external nonReentrant {
+        require(!ended, "Auction is already ended");
+        require(
+            startTime + duration > block.timestamp,
+            "Auction has comes to endtime"
+        );
+
         ended = true;
-        
+
         if (highestBidder != address(0)) {
             // 根据最高出价计算手续费
-            uint256 payValue = PriceFeed(priceFeed).getUsdValue(highestBid, tokenAddress);
-            (uint256 feePercentage, address feeReceiver) = FeeManager(feeManager).calculateFee(payValue);
+            uint256 payValue = PriceFeed(priceFeed).getUsdValue(
+                highestBid,
+                tokenAddress
+            );
+            (uint256 feePercentage, address feeReceiver) = FeeManager(
+                feeManager
+            ).calculateFee(payValue);
             //收费 付给收费地址
             uint256 feeAmount = (highestBid * feePercentage) / 10000; // 按万分数计算
+            //console.log("feeAmount=", feeAmount);
             //给卖家最后获得拍卖价值
             uint256 sellerAmount = highestBid - feeAmount;
-            
+            //console.log("sellerAmount=", sellerAmount);
+
             // 转移NFT给最高出价者
-            IERC721(nftContract).safeTransferFrom(seller, highestBidder, tokenId);
-            
+            IERC721(nftContract).safeTransferFrom(
+                seller,
+                highestBidder,
+                tokenId
+            );
+
             // 转移资金给卖家和手续费接收者
             if (tokenAddress == address(0)) {
                 // ETH支付
@@ -168,16 +195,23 @@ contract NFTAuction is Initializable, ReentrancyGuard {
             } else {
                 // ERC20支付
                 IERC20 token = IERC20(tokenAddress);
-                require(token.transfer(seller, sellerAmount), "Payment to seller failed");
+                require(
+                    token.transfer(seller, sellerAmount),
+                    "Payment to seller failed"
+                );
                 //支付手续费
-                require(token.transfer(feeReceiver, feeAmount), "Payment to fee receiver failed");
+                require(
+                    token.transfer(feeReceiver, feeAmount),
+                    "Payment to fee receiver failed"
+                );
             }
-        } else {
-            // 没有出价，将NFT返还给卖家 
-            //如果只是授权 则不需要转移  只要取消授权就可以 
-            IERC721(nftContract).transferFrom(address(this), seller, tokenId);
         }
-        
+        //else {
+        // 没有出价，将NFT返还给卖家
+        //如果只是授权 则不需要转移  只要取消授权就可以
+        //IERC721(nftContract).transferFrom(address(this), seller, tokenId);
+        //}
+
         emit AuctionEnded(highestBidder, highestBid);
     }
 }

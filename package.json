@@ -2,6 +2,8 @@
   "name": "hhts",
   "version": "1.0.0",
   "main": "index.js",
+  "repository": "https://github.com/cac2020/hhts.git",
+  "author": "cac2020 <cac2020@163.com>",
   "license": "MIT",
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.0.0",
@@ -27,7 +29,7 @@
     "typescript": ">=4.5.0"
   },
   "dependencies": {
-    "@chainlink/contracts": "^1.4.0",
+    "@chainlink/contracts": "1.4.0",
     "@openzeppelin/contracts": "^5.4.0",
     "@openzeppelin/contracts-upgradeable": "^5.4.0"
   }

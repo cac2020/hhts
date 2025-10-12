@@ -7,6 +7,7 @@ import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Own
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
 import {NFTAuction} from "./NFTAuction.sol";
+import "hardhat/console.sol";
 
 contract NFTAuctionFactory is
     Initializable,
@@ -77,7 +78,7 @@ contract NFTAuctionFactory is
         //初始化拍卖
         NFTAuction(auctionAddress).initialize(
             msg.sender,
-            nextAuctionId,
+            ++nextAuctionId,
             _nft,
             _tokenId,
             _startingPrice,
@@ -89,8 +90,6 @@ contract NFTAuctionFactory is
         // 添加拍卖
         auctions.push(auctionAddress);
         auctionMap[nextAuctionId] = auctionAddress;
-        //拍卖id自增
-        nextAuctionId++;
         // 触发创建事件
         emit AuctionCreated(auctionAddress, _tokenId);
     }
@@ -105,7 +104,7 @@ contract NFTAuctionFactory is
     }
 
     /**
-     * @dev 查询具体拍卖 
+     * @dev 查询具体拍卖
      * @notice 查询具体拍卖
      * @param _auctionId 拍卖id
      * @return address 拍卖地址

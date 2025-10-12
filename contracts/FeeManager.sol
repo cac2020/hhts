@@ -82,7 +82,11 @@ contract FeeManager is Ownable {
      * @param rate 费率
      */
     function setTieredRate(uint256 threshold, uint256 rate) external onlyOwner {
-        require(rate <= 10000, "Rate too high");
+        require(threshold > 0, "Invalid threshold");
+        require(
+            rate > 0 && rate <= 10000,
+            "Rate should be between 0 and 10000"
+        );
 
         // 查找插入位置或更新现有项 默认时末尾
         uint256 index = tieredRates.length;

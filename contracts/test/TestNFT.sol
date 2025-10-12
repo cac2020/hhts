@@ -8,13 +8,12 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 contract TestNFT is ERC721, Ownable {
     uint256 private _nextTokenId;
 
-    constructor(address initialOwner)
-        ERC721("TestNFT", "TNFT")
-        Ownable(initialOwner)
-    {}
+    constructor(
+        address initialOwner
+    ) ERC721("TestNFT", "TNFT") Ownable(initialOwner) {}
 
     function safeMint(address to) public onlyOwner returns (uint256) {
-        uint256 tokenId = _nextTokenId++;
+        uint256 tokenId = ++_nextTokenId;
         _safeMint(to, tokenId);
         return tokenId;
     }

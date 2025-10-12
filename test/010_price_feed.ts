@@ -20,6 +20,14 @@ describe("PriceFeed", function () {
     return { pricefeed, aggreagatorV3, blockTimestamp, owner, user1 };
   }
 
+  describe("Constructor", function () {
+    it("should set the correct owner on deployment", async function () {
+      const { pricefeed, owner } = await loadFixture(deployPriceFeedFixture);
+      const contractOwner = await pricefeed.owner();
+      expect(contractOwner).to.equal(owner.address);
+    });
+  });
+
   describe("setFeedPrice", function () {
     it("should not allow non-owner to set feed price", async function () {
       const { pricefeed, user1 } = await loadFixture(deployPriceFeedFixture);
@@ -69,23 +77,30 @@ describe("PriceFeed", function () {
 
   describe("getUsdValue", function () {
     it("should revert Invalid amount", async function () {
-      const { pricefeed } = await loadFixture(
-        deployPriceFeedFixture
-      );
+      const { pricefeed } = await loadFixture(deployPriceFeedFixture);
 
       await expect(
         pricefeed.getUsdValue(0, hre.ethers.ZeroAddress)
       ).to.be.revertedWith("Invalid amount");
     });
 
-    it("should revert MultiplicationOverflow", async function () { 
-      const { pricefeed } = await loadFixture(
-        deployPriceFeedFixture
-      );
+    it("should revert MultiplicationOverflow", async function () {
+      const { pricefeed } = await loadFixture(deployPriceFeedFixture);
 
       await expect(
         pricefeed.getUsdValue(hre.ethers.MaxUint256, hre.ethers.ZeroAddress)
       ).to.be.revertedWithCustomError(pricefeed, "MultiplicationOverflow");
+    });
+
+    it("should return correct USD value", async function () {
+      const { pricefeed, aggreagatorV3 } = await loadFixture(
+        deployPriceFeedFixture
+      );
+
+      await aggreagatorV3.updateAnswer(1000000000000000000n);
+
+      const usdValue = await pricefeed.getUsdValue(100, hre.ethers.ZeroAddress);
+      expect(usdValue).to.equal(100);
     });
   });
 });
