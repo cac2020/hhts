@@ -27,15 +27,15 @@ async function main() {
     networkname,
     "FeeManager",
     feeManagerAddress,
-    [200, deployerAddress]
+    [200, adminAddress]
   );
 
   //（2）开发人员账户（Test1）设置阈值和费率；
   let answer = await askQuestion("是否初始化阈值和费率？(y/n): ");
   if (answer.toLowerCase() === "y") {
-    await feeManager.setTieredRate(10000000000000, 800);
-    await feeManager.setTieredRate(20000000000000, 500);
-    await feeManager.setTieredRate(30000000000000, 300);
+    await feeManager.setTieredRate(10, 800);
+    await feeManager.setTieredRate(20, 500);
+    await feeManager.setTieredRate(30, 300);
     console.log("✅ FeeManager合约已初始化阈值和费率");
   }
 

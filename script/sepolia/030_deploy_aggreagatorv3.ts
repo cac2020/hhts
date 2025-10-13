@@ -21,7 +21,7 @@ async function main() {
     console.log(`⚠️ ETHAggreagatorV3已存在部署：${eth2usdAddress}`);
     ethPriceFeed = await ethers.getContractAt("AggreagatorV3", eth2usdAddress);
   } else {
-    ethPriceFeed = await ethers.deployContract("AggreagatorV3", [8, 1000]);
+    ethPriceFeed = await ethers.deployContract("AggreagatorV3", [18, 1000]);
     await ethPriceFeed.waitForDeployment();
     eth2usdAddress = ethPriceFeed.target.toString();
     console.log("✅ ETHAggreagatorV3合约已部署到:", eth2usdAddress);
@@ -39,7 +39,7 @@ async function main() {
       erc20usdAddress
     );
   } else {
-    erc20PriceFeed = await ethers.deployContract("AggreagatorV3", [8, 1]);
+    erc20PriceFeed = await ethers.deployContract("AggreagatorV3", [18, 1]);
     await erc20PriceFeed.waitForDeployment();
     erc20usdAddress = erc20PriceFeed.target.toString();
     console.log("✅ ERC20AggreagatorV3合约已部署到:", erc20usdAddress);

@@ -37,11 +37,19 @@ async function main() {
   const TestNFT = await ethers.getContractAt("TestNFT", TestNFTAddress);
 
   //创建拍卖
-  let auctionAddress = await NFTAuctionFactoryProxy.getAuction(1);
+  const auctionId = await askQuestion("请输入要创建的拍卖auctionId: ");
+  if (!auctionId || !/^[1-9]\d*$/.test(auctionId)) {
+    throw new Error("auctionId 不能为空且必须是正整数");
+  }
+  let auctionAddress = await NFTAuctionFactoryProxy.getAuction(auctionId);
   if (auctionAddress === ethers.ZeroAddress) {
+    const tokenId = await askQuestion("请输入要测试的拍卖的NFT tokenId: ");
+    if (!tokenId || !/^[1-9]\d*$/.test(tokenId)) {
+      throw new Error("tokenId 不能为空且必须是正整数");
+    }
     const tx = await NFTAuctionFactoryProxy.createAuction(
       TestNFTAddress,
-      1,
+      tokenId,
       ethers.parseEther("0.01"),
       3600,
       ethers.ZeroAddress
@@ -62,12 +70,12 @@ async function main() {
     const parsedLog =
       NFTAuctionFactoryProxy.interface.parseLog(auctionCreatedEvent);
     auctionAddress = parsedLog?.args.auctionAddress;
-    console.log("✅ tokenId=1 的拍卖已创建成功，拍卖地址：", auctionAddress);
+    console.log("✅ 拍卖已创建成功，拍卖地址：", auctionAddress);
   } else {
-    console.log("⚠️ tokenId=1 的拍卖已存在，无需创建,地址：", auctionAddress);
+    console.log("⚠️ 拍卖已存在，无需创建,地址：", auctionAddress);
   }
 
-  console.log("✅ 创建 tokenId=1 的拍卖--完成");
+  console.log("✅ 创建 auctionId=1 的拍卖--完成");
 }
 
 main()

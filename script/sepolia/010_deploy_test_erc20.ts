@@ -3,7 +3,7 @@ import { isContractDeployed, deployContract, askQuestion } from "./utils";
 
 async function main() {
   const networkname = network.name;
-  const [deployer, admin, seller, bidder1, bidder2] = await ethers.getSigners();
+  const [deployer, admin, , , bidder2] = await ethers.getSigners();
   const deployerAddress = await deployer.getAddress();
   const adminAddress = await admin.getAddress();
   const bidder2Address = await bidder2.getAddress();
@@ -44,12 +44,14 @@ async function main() {
   //（3）管理员账户（Test2）进行铸币、转账给买家2（Test5）；
   answer = await askQuestion("是否进行铸币给买家2？(y/n): ");
   if (answer.toLowerCase() === "y") {
-    await ERC20.connect(admin).mint(bidder2.address, 1000000);
+    await ERC20.connect(admin).mint(bidder2Address, 100000000000000000000n);
+    //检查余额是否正确
+    const bidder2Balance = await ERC20.balanceOf(bidder2Address);
     console.log(
       "✅ 铸币成功，给买家2账户" +
-        bidder2.address +
+        bidder2Address +
         "，余额：" +
-        (await ERC20.balanceOf(bidder2.address)).toString()
+        bidder2Balance.toString()
     );
   }
 

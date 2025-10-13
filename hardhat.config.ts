@@ -3,9 +3,13 @@ import "@nomicfoundation/hardhat-toolbox";
 import "@openzeppelin/hardhat-upgrades";
 import "@nomicfoundation/hardhat-ignition-ethers";
 
-const INFURA_API_KEY = vars.get("INFURA_API_KEY");
-const INFURA_PRIVATE_KEY = vars.get("INFURA_PRIVATE_KEY");
 const ETHERSCAN_API_KEY = vars.get("ETHERSCAN_API_KEY");
+const INFURA_API_KEY = vars.get("INFURA_API_KEY");
+const PRIVATE_KEY1 = vars.get("PRIVATE_KEY1");
+const PRIVATE_KEY2 = vars.get("PRIVATE_KEY2");
+const PRIVATE_KEY3 = vars.get("PRIVATE_KEY3");
+const PRIVATE_KEY4 = vars.get("PRIVATE_KEY4");
+const PRIVATE_KEY5 = vars.get("PRIVATE_KEY5");
 
 const config: HardhatUserConfig = {
   solidity: "0.8.28",
@@ -19,7 +23,13 @@ const config: HardhatUserConfig = {
     },
     sepolia: {
       url: `https://sepolia.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [INFURA_PRIVATE_KEY],
+      accounts: [
+        PRIVATE_KEY1,
+        PRIVATE_KEY2,
+        PRIVATE_KEY3,
+        PRIVATE_KEY4,
+        PRIVATE_KEY5,
+      ],
       chainId: 11155111,
     },
   },

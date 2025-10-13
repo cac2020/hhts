@@ -3,7 +3,7 @@ import { isContractDeployed, deployContract, askQuestion } from "./utils";
 
 async function main() {
   const networkname = network.name;
-  const [deployer, seller] = await ethers.getSigners();
+  const [deployer, , seller] = await ethers.getSigners();
   const deployerAddress = await deployer.getAddress();
   const sellerAddress = await seller.getAddress();
 
@@ -37,12 +37,14 @@ async function main() {
   //（3）卖家（Test3）铸造NFT；
   answer = await askQuestion("卖家是否铸造NFT？(y/n): ");
   if (answer.toLowerCase() === "y") {
+    //铸造两个NFT
+    await NFT.connect(seller).safeMint(seller.address);
     await NFT.connect(seller).safeMint(seller.address);
     console.log(
-      "✅ 铸造NFT成功，NFT tokenId=",
-      (await NFT.balanceOf(sellerAddress)).toString(),
-      "tokenId=1的NFT地址：",
-      await NFT.ownerOf(1)
+      "✅ 铸造NFT成功， tokenId=1的NFT地址：",
+      await NFT.ownerOf(1),
+      "tokenId=2的NFT地址：",
+      await NFT.ownerOf(2)
     );
   }
 
