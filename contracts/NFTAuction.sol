@@ -8,7 +8,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PriceFeed} from "./PriceFeed.sol";
 import {FeeManager} from "./FeeManager.sol";
 
-import "hardhat/console.sol";
+//import "hardhat/console.sol";
 
 contract NFTAuction is Initializable, ReentrancyGuard {
     // 记录用户出价，包含出价者地址、金额和美元价值

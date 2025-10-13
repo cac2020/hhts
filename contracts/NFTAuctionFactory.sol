@@ -7,7 +7,8 @@ import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Own
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
 import {NFTAuction} from "./NFTAuction.sol";
-import "hardhat/console.sol";
+
+//import "hardhat/console.sol";
 
 contract NFTAuctionFactory is
     Initializable,

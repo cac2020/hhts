@@ -54,7 +54,7 @@ async function main() {
   // 获取部署账户（根据 network 自动切换）
   const [deployer] = await ethers.getSigners();
   const deployerAddress = await deployer.getAddress();
-  const networkname = network.name === "hardhat" ? "localhost" : network.name;
+  const networkname = network.name;
 
   console.log("🚀 当前网络:", networkname);
   console.log("👤 部署账户:", deployerAddress);

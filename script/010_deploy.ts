@@ -87,7 +87,7 @@ async function main() {
   // 获取部署账户（根据 network 自动切换）
   const [deployer] = await ethers.getSigners();
   const deployerAddress = await deployer.getAddress();
-  const networkname = network.name === "hardhat" ? "localhost" : network.name;
+  const networkname = network.name;
 
   console.log("🚀 当前网络:", networkname);
   console.log("👤 部署账户:", deployerAddress);
@@ -99,7 +99,7 @@ async function main() {
   // 部署合约
   let ERC20Address, NFTAddress, eth2usdAddress, erc20usdAddress;
   let ERC20, NFT, ethPriceFeed, erc20PriceFeed;
-  if (networkname === "localhost") {
+  if (networkname === "localhost" || networkname === "hardhat") {
     //本地测试网络
     //ERC20代币采用TestERC20
     ERC20Address = isContractDeployed(networkname, "TestERC20");
