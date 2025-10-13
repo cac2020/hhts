@@ -65,8 +65,7 @@
 		
 	步骤6、NFTAuction
 		（1）开发人员账户（Test1）部署拍卖合约：
-		（2）开发人员账户（Test1）转移所有权（transferOwnership）给卖家（Test3）；
-        //（3）卖家（Test3）授权拍卖合约工厂管理NFT；
+        注意：NFTAuction没有继承@openzeppelin/contracts/access/Ownable.sol，本身也没有所有权的业务场景，仅作为克隆体模板使用
 
     步骤7、NFTAuctionFactory
 		（1）开发人员账户（Test1）部署拍卖合约工厂,初始化参数：
@@ -90,7 +89,7 @@
         （2）买家2（Test5）使用USDC竞价，出价100 USDC；
         （3）买家1（Test4）使用ETH竞价，出价0.03 ETH；
         （4）买家2（Test5）使用USDC竞价，出价150 USDC；
-        
+
     步骤3、等待1小时，结束拍卖：
         （1）卖家（Test3）调用拍卖合约的endAuction函数结束拍卖；
         （2）检查买家1（Test4）是否成功接收NFT，且余额是否正确；
