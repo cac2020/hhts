@@ -57,6 +57,7 @@ async function main() {
       [nftAuctionAddress, pricefeedAddress, feeManagerAddress],
       {
         initializer: "initialize",
+        kind: "uups", //默认是transparent
       }
     );
     NFTAuctionFactoryProxyAddress = await NFTAuctionFactoryProxy.getAddress();

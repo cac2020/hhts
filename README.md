@@ -104,3 +104,35 @@
         （6）检查管理员（Test2）是否成功接收手续费，且余额是否正确；
     执行脚本：hh run ./script/sepolia/090_test_bid.ts --network sepolia
 ```	
+
+3、测试问题记录
+（1）hardhat本地网络和sepolia网络执行速度有差异  对于改变状态的交易要加 await tx.wait() 等待交易完成
+（2）hh run xxx.ts 交易报错信息不明朗的情况下可以通过hh console执行查看  可以展现详细的报错原因：
+```
+wjy@wjy:~/sol/hhts$ hh run ./script/sepolia/090_test_bid.ts --network sepolia
+🚀 当前网络: sepolia
+👤 管理员账户: 0xa30c6366ff2ED4C4Be26575C0692603EE3AF68ED 💰 账户余额: 1649878270822273096
+👤 卖家账户: 0x5924Cc2947841388E507b4668f118583FfaDa17d 💰 账户余额: 2099329062567434548
+👤 买家1账户: 0xf4fb0F3dc96642bB5541F64b661f4B23CeF8f34F 💰 账户余额: 1459776960202718622
+👤 买家2账户: 0x4C62E13f59690d6fE43Df8131336c7B34e7C06fa 💰 账户余额: 999999734245559882
+请输入要测试的拍卖auctionId: 2
+✅ 获取 auctionId=2 的拍卖地址: 0x3d12E380c4820EFD4efe7d0a1c30F6cb0b214088
+卖家账户授权NFT给拍卖合约？(y/n): n
+买家1账户是否竞价？(y/n): n
+买家2账户是否竞价？(y/n): n
+是否结束拍卖？(y/n): y
+✅ 最高价账户: 0xf4fb0F3dc96642bB5541F64b661f4B23CeF8f34F 最高价： 20000000000000000n
+✅ 拍卖是否已结束: false
+✅ 拍卖结束时间: 1760412540n
+ProviderError: execution reverted
+    at HttpProvider.request (/home/wjy/sol/hhts/node_modules/hardhat/src/internal/core/providers/http.ts:116:21)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async HardhatEthersProvider.estimateGas (/home/wjy/sol/hhts/node_modules/@nomicfoundation/hardhat-ethers/src/internal/hardhat-ethers-provider.ts:246:27)
+    at async /home/wjy/sol/hhts/node_modules/@nomicfoundation/hardhat-ethers/src/signers.ts:335:35
+    at async Promise.all (index 0)
+    at async HardhatEthersSigner._sendUncheckedTransaction (/home/wjy/sol/hhts/node_modules/@nomicfoundation/hardhat-ethers/src/signers.ts:356:7)
+    at async HardhatEthersSigner.sendTransaction (/home/wjy/sol/hhts/node_modules/@nomicfoundation/hardhat-ethers/src/signers.ts:181:18)
+    at async send (/home/wjy/sol/hhts/node_modules/ethers/src.ts/contract/contract.ts:313:20)
+    at async Proxy.endAuction (/home/wjy/sol/hhts/node_modules/ethers/src.ts/contract/contract.ts:352:16)
+    at async main (/home/wjy/sol/hhts/script/sepolia/090_test_bid.ts:186:16)
+```

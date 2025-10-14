@@ -84,7 +84,10 @@ async function main() {
   //升级代理合约
   const nftAuctionFactoryProxy = await upgrades.upgradeProxy(
     NFTAuctionFactoryProxyAddress,
-    NFTAuctionFactoryV2
+    NFTAuctionFactoryV2,
+    {
+      kind: "uups", //默认是transparent
+    }
   );
   const NFTAuctionFactoryProxyAddressV2 =
     await nftAuctionFactoryProxy.getAddress();
