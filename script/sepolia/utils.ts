@@ -75,9 +75,15 @@ export async function deployContract(
     contract = await ethers.getContractAt(contractName, contractAddress);
   } else {
     contract = await ethers.deployContract(contractName, initializerArgs);
-    await contract.waitForDeployment();
+    //部署合约 等待交易确认
+    const deploymentReceipt = await contract.waitForDeployment();
     contractAddress = contract.target.toString();
     console.log("✅ " + contractName + "合约已部署到:", contractAddress);
+
+    const txHash = deploymentReceipt.hash;
+    const blockNumber = deploymentReceipt.blockNumber;
+    console.log("📄 部署交易哈希:", txHash);
+    console.log("🔢 确认区块号:", blockNumber);
     //保存部署信息
     await saveDeployment(networkname, { [contractName]: contractAddress });
   }

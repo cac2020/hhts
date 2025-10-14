@@ -34,7 +34,7 @@ async function main() {
   if (!TestNFTAddress) {
     throw new Error("TestNFT合约未部署，请先部署");
   }
-  const TestNFT = await ethers.getContractAt("TestNFT", TestNFTAddress);
+  //const TestNFT = await ethers.getContractAt("TestNFT", TestNFTAddress);
 
   //创建拍卖
   const auctionId = await askQuestion("请输入要创建的拍卖auctionId: ");
@@ -54,7 +54,9 @@ async function main() {
       3600,
       ethers.ZeroAddress
     );
+    console.log("🚀 创建拍卖开始，等待交易确认，交易哈希:", tx.hash);
     const receipt = await tx.wait();
+    console.log("🚀 创建拍卖交易已确认，区块号:", receipt?.blockNumber);
     const auctionCreatedEvent = receipt?.logs.find((log) => {
       try {
         const parsedLog = NFTAuctionFactoryProxy.interface.parseLog(log);
@@ -75,7 +77,7 @@ async function main() {
     console.log("⚠️ 拍卖已存在，无需创建,地址：", auctionAddress);
   }
 
-  console.log("✅ 创建 auctionId=1 的拍卖--完成");
+  console.log("✅ 创建 auctionId=" + auctionId + " 的拍卖--完成");
 }
 
 main()

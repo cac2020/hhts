@@ -33,9 +33,20 @@ async function main() {
   //（2）开发人员账户（Test1）设置阈值和费率；
   let answer = await askQuestion("是否初始化阈值和费率？(y/n): ");
   if (answer.toLowerCase() === "y") {
-    await feeManager.setTieredRate(10, 800);
-    await feeManager.setTieredRate(20, 500);
-    await feeManager.setTieredRate(30, 300);
+    const tx1 = await feeManager.setTieredRate(10, 800);
+    console.log("1设置阈值和费率交易已发送，交易哈希:", tx1.hash);
+    const receipt1 = await tx1.wait();
+    console.log("1设置阈值和费率交易已确认，区块号:", receipt1?.blockNumber);
+
+    const tx2 = await feeManager.setTieredRate(20, 500);
+    console.log("2设置阈值和费率交易已发送，交易哈希:", tx2.hash);
+    const receipt2 = await tx2.wait();
+    console.log("2设置阈值和费率交易已确认，区块号:", receipt2?.blockNumber);
+
+    const tx3 = await feeManager.setTieredRate(30, 300);
+    console.log("3设置阈值和费率交易已发送，交易哈希:", tx3.hash);
+    const receipt3 = await tx3.wait();
+    console.log("3设置阈值和费率交易已确认，区块号:", receipt3?.blockNumber);
     console.log("✅ FeeManager合约已初始化阈值和费率");
   }
 
@@ -44,7 +55,13 @@ async function main() {
     "是否转移FeeManager合约所有权给管理员账户？(y/n): "
   );
   if (answer.toLowerCase() === "y") {
-    await feeManager.transferOwnership(adminAddress);
+    const tx = await feeManager.transferOwnership(adminAddress);
+    console.log("转移FeeManager合约所有权交易已发送，交易哈希:", tx.hash);
+    const receipt = await tx.wait();
+    console.log(
+      "转移FeeManager合约所有权交易已确认，区块号:",
+      receipt?.blockNumber
+    );
     const owner = await feeManager.owner();
     console.log(
       "✅ FeeManager合约所有权已转移到管理员账户",

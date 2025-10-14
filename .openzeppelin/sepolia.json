@@ -1,0 +1,155 @@
+{
+  "manifestVersion": "3.2",
+  "proxies": [
+    {
+      "address": "0x3E0e3BDE2755785Bff7316FC2AdB13d276C3339a",
+      "txHash": "0xc93c4201d24d4ae49e6e2dc83ae03690609f0044811c2e97e2f34b7971dd32c4",
+      "kind": "uups"
+    }
+  ],
+  "impls": {
+    "a7358c080f7629cd2cf5d361e08282b058ead4c8edef53d6decb25af15501bfc": {
+      "address": "0x44E3a71E01b8D29AcbbF62B26dBB52Acd540D56A",
+      "txHash": "0x04916ebd6a1fa5ac491d76d6d36f0ddd2e4d3ad683d656fb44e20486105059db",
+      "layout": {
+        "solcVersion": "0.8.28",
+        "storage": [
+          {
+            "label": "auctions",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_array(t_address)dyn_storage",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:19"
+          },
+          {
+            "label": "auctionMap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_mapping(t_uint256,t_address)",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:21"
+          },
+          {
+            "label": "priceFeed",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:26"
+          },
+          {
+            "label": "feeManager",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_address",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:29"
+          },
+          {
+            "label": "implementation",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_address",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:31"
+          },
+          {
+            "label": "nextAuctionId",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_uint256",
+            "contract": "NFTAuctionFactory",
+            "src": "contracts/NFTAuctionFactory.sol:33"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_struct(InitializableStorage)245_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(OwnableStorage)185_storage": {
+            "label": "struct OwnableUpgradeable.OwnableStorage",
+            "members": [
+              {
+                "label": "_owner",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_array(t_address)dyn_storage": {
+            "label": "address[]",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_address)": {
+            "label": "mapping(uint256 => address)",
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.Ownable": [
+            {
+              "contract": "OwnableUpgradeable",
+              "label": "_owner",
+              "type": "t_address",
+              "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:24",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -82,7 +82,13 @@ async function main() {
     //单独授权
     //await TestNFT.connect(seller).approve(auctionAddress, 1);
     //授权全部NFT
-    await TestNFT.connect(seller).setApprovalForAll(auctionAddress, true);
+    const tx = await TestNFT.connect(seller).setApprovalForAll(
+      auctionAddress,
+      true
+    );
+    console.log("🚀 NFT授权交易已发送，等待确认...交易哈希:", tx.hash);
+    const receipt = await tx.wait();
+    console.log("🚀 NFT授权交易已确认，区块号:", receipt?.blockNumber);
     // 授权验证
     const isApproved = await TestNFT.isApprovedForAll(
       sellerAddress,
@@ -106,9 +112,13 @@ async function main() {
         "竞价金额不能为空且必须是带有两位小数的数字格式（如 0.02）"
       );
     }
-    await NFTAuction.connect(bidder1).bid(0, ethers.ZeroAddress, {
+    const tx = await NFTAuction.connect(bidder1).bid(0, ethers.ZeroAddress, {
       value: ethers.parseEther(eth_amount),
     });
+    console.log("🚀 买家1竞价交易已发送，等待确认...交易哈希:", tx.hash);
+    const receipt = await tx.wait();
+    console.log("🚀 买家1竞价交易已确认，区块号:", receipt?.blockNumber);
+
     highestBidder = await NFTAuction.highestBidder();
     highestBid = await NFTAuction.highestBid();
     console.log("✅ 最高价账户:", highestBidder, "最高价：", highestBid);
@@ -125,9 +135,13 @@ async function main() {
     const bidder2Balance = await testERC20.balanceOf(bidder2Address);
     console.log("✅ 买家2 ERC20余额:", bidder2Balance);
     //先授权后竞价
-    await testERC20
+    const tx = await testERC20
       .connect(bidder2)
       .approve(auctionAddress, ethers.parseUnits(erc20_amount, 18));
+    console.log("🚀 ERC20代币授权交易已发送，等待确认...交易哈希:", tx.hash);
+    const receipt = await tx.wait();
+    console.log("🚀 ERC20代币授权交易已确认，区块号:", receipt?.blockNumber);
+
     //检查授权额度
     const allowance = await testERC20.allowance(bidder2Address, auctionAddress);
     console.log(
@@ -136,10 +150,13 @@ async function main() {
         "，授权额度：" +
         allowance
     );
-    await NFTAuction.connect(bidder2).bid(
+    const bidtx = await NFTAuction.connect(bidder2).bid(
       ethers.parseUnits(erc20_amount, 18),
       testERC20Address
     );
+    console.log("🚀 买家2竞价交易已发送，等待确认...交易哈希:", bidtx.hash);
+    const bidreceipt = await bidtx.wait();
+    console.log("🚀 买家2竞价交易已确认，区块号:", bidreceipt?.blockNumber);
 
     highestBidder = await NFTAuction.highestBidder();
     highestBid = await NFTAuction.highestBid();
@@ -149,7 +166,27 @@ async function main() {
   //（3）卖家（Test3）调用拍卖合约的endAuction函数结束拍卖；
   answer = await askQuestion("是否结束拍卖？(y/n): ");
   if (answer.toLowerCase() === "y") {
-    await NFTAuction.connect(seller).endAuction();
+    highestBidder = await NFTAuction.highestBidder();
+    highestBid = await NFTAuction.highestBid();
+    console.log("✅ 最高价账户:", highestBidder, "最高价：", highestBid);
+
+    const end = await NFTAuction.ended();
+    console.log("✅ 拍卖是否已结束:", end);
+    if (end) {
+      throw new Error("拍卖状态已结束");
+    }
+    const endTime =
+      (await NFTAuction.startTime()) + (await NFTAuction.duration());
+    console.log("✅ 拍卖结束时间:", endTime);
+    const currentTime = Math.floor(Date.now() / 1000); // 转换为秒
+    if (endTime < currentTime) {
+      throw new Error("拍卖时间已到，拍卖结束");
+    }
+
+    const tx = await NFTAuction.connect(seller).endAuction();
+    console.log("🚀 拍卖结束交易已发送，等待确认...交易哈希:", tx.hash);
+    const receipt = await tx.wait();
+    console.log("🚀 拍卖结束交易已确认，区块号:", receipt?.blockNumber);
     console.log("✅ 拍卖结束");
   }
   //校验结果

@@ -70,7 +70,18 @@ async function main() {
     "是否转移NFTAuctionFactoryProxy合约所有权给管理员账户？(y/n): "
   );
   if (answer.toLowerCase() === "y") {
-    await NFTAuctionFactoryProxy.transferOwnership(adminAddress);
+    const tx = await NFTAuctionFactoryProxy.connect(deployer).transferOwnership(
+      adminAddress
+    );
+    console.log(
+      "转移NFTAuctionFactoryProxy合约所有权交易已发送，交易哈希:",
+      tx.hash
+    );
+    const receipt = await tx.wait();
+    console.log(
+      "转移NFTAuctionFactoryProxy合约所有权交易已确认，区块号:",
+      receipt?.blockNumber
+    );
     const owner = await NFTAuctionFactoryProxy.owner();
     console.log(
       "✅ NFTAuctionFactoryProxy合约所有权已转移给管理员账户:",
