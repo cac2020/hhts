@@ -135,4 +135,7 @@ ProviderError: execution reverted
     at async send (/home/wjy/sol/hhts/node_modules/ethers/src.ts/contract/contract.ts:313:20)
     at async Proxy.endAuction (/home/wjy/sol/hhts/node_modules/ethers/src.ts/contract/contract.ts:352:16)
     at async main (/home/wjy/sol/hhts/script/sepolia/090_test_bid.ts:186:16)
+
+    （3）部署可升级合约时（deployProxy / upgradeProxy）要指定kind=uup还是transparent 这会影响verify 合约验证
+    对于 uups 则只需要验证其实现合约
 ```
